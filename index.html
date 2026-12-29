@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Genetic cross worksheet (9700)</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A Punnett square tool for A-Level Biology revision: monohybrid, dihybrid, codominance, multiple alleles such as ABO, epistasis and autosomal linkage crosses, with a chi-squared test calculator. Shows a worked answer like a lined exam sheet.">
+<style>
+:root{--bg:#e9edf3;--paper:#fff;--ink:#14213d;--soft:#56627a;--line:#ccd5e3;--accent:#0b7a75;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151f;--paper:#19202d;--ink:#e8edf7;--soft:#a6b1c5;--line:#35405a;--accent:#4fc4bd;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10151f;--paper:#19202d;--ink:#e8edf7;--soft:#a6b1c5;--line:#35405a;--accent:#4fc4bd;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:48rem;margin:auto;padding:1rem}
+h1{font:700 1.6rem Cambria,Georgia,serif;margin:.3rem 0 .8rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.7rem}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--soft);flex:1 1 9rem}
+input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:.35rem .5rem;width:100%}
+label.short{flex:0 0 6rem}
+#err{color:var(--bad);font-weight:600}
+:focus-visible{outline:3px solid var(--accent)}
+.out{background:var(--paper);border:1px solid var(--line);font-family:Cambria,Georgia,serif;font-size:1.08rem}
+section{display:grid;grid-template-columns:2.6rem minmax(0,1fr);border-bottom:1px solid var(--line)}
+section>b{border-right:2px solid var(--bad);text-align:center;padding-top:.7rem}
+section>div{padding:.7rem .9rem;overflow-x:auto}
+h2{font-size:1rem;margin:0 0 .3rem;color:var(--accent)}
+p{margin:.25rem 0}
+sup{font-size:.7em;line-height:0}
+.pair{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;align-items:baseline}
+.g{display:inline-block;border:1.5px solid var(--ink);border-radius:2em;padding:0 .6em;margin-right:.4em}
+table{border-collapse:collapse;text-align:center}
+th,td{border:1px solid var(--ink);padding:.35rem .5rem;min-width:5.5rem}
+.pun td{cursor:pointer;background:hsl(var(--h) 75% 50%/.18)}
+td small{display:block;font-size:.75rem;line-height:1.25}
+.pun td.sel{outline:4px solid var(--accent);outline-offset:-4px}
+th.on{background:var(--accent);color:var(--paper)}
+.pun td.dim{opacity:.25}
+.key{font:inherit;color:inherit;border:0;border-left:.9rem solid hsl(var(--h) 65% 50%);background:none;text-align:left;cursor:pointer;padding:.1rem .5rem;display:block}
+#trace{min-height:3em;font-size:.95rem;color:var(--soft)}
+nav{display:flex;gap:.5rem;margin-bottom:.8rem}nav button{flex:1;font:600 1rem system-ui,sans-serif;padding:.55rem;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer}nav button[aria-selected=true]{background:var(--accent);color:var(--paper)}
+.in{background:var(--paper);border:1px solid var(--line);padding:.8rem;margin-bottom:.8rem}[hidden]{display:none!important}.out:empty{display:none}.sum td,.sum th,#rows td,#rows th{min-width:3.5rem}#rows table{width:100%;margin-bottom:.6rem}.add{font:inherit;margin:0 .5rem .6rem 0}
+.ratio{font-size:1.25rem;font-weight:700}
+@media(max-width:30rem){main{padding:.5rem}section{grid-template-columns:1.7rem minmax(0,1fr)}section>div{padding:.6rem .4rem}.out th,.out td{min-width:0;padding:.2rem;font-size:.75rem;overflow-wrap:anywhere}td small{font-size:.68rem}}
+@media print{:root:root{color-scheme:light;--bg:#fff;--paper:#fff;--ink:#000;--soft:#333;--accent:#000;--line:#999;--bad:#900}.in,nav,#trace,h1{display:none}input,select{border:0;padding:0}main{padding:0;max-width:none}section{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<h1>Genetic cross worksheet</h1>
+<nav role="tablist" aria-label="Mode"><button role="tab" data-v="crosses" aria-selected="true">Crosses</button><button role="tab" data-v="chiview" aria-selected="false">Chi-Squared (χ²)</button></nav>
+<div id="crosses"><div class="in">
+<div class="row">
+<label>Cross type<select id="mode"><option value="mono">Monohybrid</option><option value="di">Dihybrid</option><option value="co">Codominance</option><option value="multi">Multiple alleles (ABO)</option><option value="epi">Epistasis</option><option value="link">Autosomal linkage</option></select></label>
+<label>Inheritance<select id="sex"><option value="0">Autosomal</option><option value="1">Sex-linked (X)</option></select></label>
+<label>Generation<select id="gen"><option value="1">P1 × P2 gives F₁</option><option value="2">F₁ × F₁ gives F₂</option></select></label>
+</div>
+<div id="genes"></div>
+<div class="row">
+<label><span id="l0"></span><input id="p0" autocomplete="off" spellcheck="false"></label>
+<label><span id="l1"></span><input id="p1" autocomplete="off" spellcheck="false"></label>
+</div>
+<p id="hint" style="font-size:.85rem;color:var(--soft)"></p>
+<p id="err" role="alert"></p>
+</div><div class="out" id="steps"></div></div>
+<div id="chiview" hidden>
+<div class="in">
+<div class="row"><label>The expected column holds<select id="kind"><option value="ratio">A ratio, such as 9, 3, 3, 1</option><option value="count">Expected counts</option></select></label></div>
+<div id="rows"></div>
+<button class="add" data-n="1">Add class</button><button class="add" data-n="-1">Remove last class</button><button class="add" id="imp">Import from current cross</button><button class="add" id="impl" hidden>Import linkage model instead</button>
+<p id="note" role="status"></p>
+</div>
+<div class="out" id="chiout"></div>
+</div>
+</main>
+<script>
+/*CORE*/
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const isDom=al=>al.some(a=>a===a.toUpperCase());
+const sup=(b,s)=>b+'<sup>'+s+'</sup>';
+function parse(s,L,sex){
+  let t=s.replace(/[\s^_]/g,''),male=false;
+  if(!t) throw 'enter a genotype.';
+  if(sex&&new RegExp('Y['+L[0]+L[0].toLowerCase()+']').test(t)) throw 'the Y chromosome carries no allele for this gene. Write Y on its own.';
+  const g=L.map((l,i)=>{
+    const a='(['+l+l.toLowerCase()+'])',x=sex&&!i;
+    const m=t.match(new RegExp(x?'^X'+a+'(?:X'+a+'|Y)':'^'+a+a));
+    if(!m) throw x?`start with X${l}X${l.toLowerCase()} (female) or X${l}Y (male), using capital X and Y.`:`give two ${l}/${l.toLowerCase()} alleles, in gene order.`;
+    t=t.slice(m[0].length);
+    if(x&&!m[2]){male=true;return [m[1]]}
+    return [m[1],m[2]].sort();
+  });
+  if(t) throw `remove the extra “${t}”.`;
+  return {g,male};
+}
+function merge(list){
+  const m=new Map();
+  list.forEach(g=>{if(!g.w) return;const k=g.a.join('|');if(m.has(k)) m.get(k).w+=g.w;else m.set(k,{...g})});
+  const out=[...m.values()],d=out.reduce((x,g)=>gcd(x,g.w),0);
+  out.forEach(g=>g.w/=d);return out;
+}
+const indep=(p,sex)=>merge(p.g.reduce((o,al,i)=>{
+  const c=sex&&!i&&p.male?[...al,'Y']:al;
+  return o.flatMap(h=>c.map(a=>({a:[...h.a,a],w:1})));
+},[{a:[],w:1}]));
+// R = recombinant frequency in tenths of a percent (0 to 500)
+function linked([x,y],R){
+  const dh=x[0]!==y[0]&&x[1]!==y[1];
+  return merge([[x,1000-R,false],[y,1000-R,false],[x[0]+y[1],R,dh],[y[0]+x[1],R,dh]].map(([h,w,rec])=>({a:[h[0],h[1]],w,rec})));
+}
+const fuseLoci=(u,v,sex)=>({male:sex&&(u[0]==='Y'||v[0]==='Y'),g:u.map((x,i)=>[x,v[i]].filter(y=>!(sex&&!i&&y==='Y')).sort())});
+function express(ids,al,both){
+  const top=Math.max(...ids.map(i=>al[i].lv)),e=[...new Set(ids.filter(i=>al[i].lv===top))].sort((a,b)=>a-b);
+  if(e.length<2) return al[e[0]].p;
+  const f=al.findIndex((a,i)=>al.some((b,j)=>j>i&&b.lv===a.lv)),s=al.findIndex((b,j)=>j>f&&b.lv===al[f].lv);
+  return both.trim()&&e[0]===f&&e[1]===s?both:e.map(i=>al[i].p).join(' and ');
+}
+function check(c){
+  const {mode,G,al,both,names}=c,low=s=>s.trim().toLowerCase(),need=(t,m)=>{if(!t) throw m};
+  if(mode==='co'||mode==='multi'){
+    need(/^[A-WZ]$/i.test(c.sym),'Gene symbol: use one letter, not X or Y.');
+    al.forEach((a,i)=>{
+      need(/^[A-Za-z0-9]{1,3}$/.test(a.s)&&low(a.s)!=='y',`Allele ${i+1}: use 1 to 3 letters or digits, not Y.`);
+      need(a.p.trim(),`Allele ${i+1}: name its phenotype.`);
+    });
+    need(new Set(al.map(a=>low(a.s))).size===al.length,'Allele symbols must all differ, ignoring capitals.');
+    const p=al.map(a=>low(a.p));if(both.trim()) p.push(low(both));
+    need(new Set(p).size===p.length,'Every phenotype name must be different.');
+    return;
+  }
+  const g=G.slice(0,mode==='mono'?1:2);
+  g.forEach((q,i)=>{
+    need(/^[A-WZ]$/.test(q.l),`Gene ${i+1}: use one letter from A to Z, but not X or Y.`);
+    if(mode!=='epi') need(q.d.trim()&&q.r.trim()&&low(q.d)!==low(q.r),`Gene ${i+1}: give two different phenotype names.`);
+  });
+  need(!g[1]||g[0].l!==g[1].l,'The two genes need different letters.');
+  if(mode==='epi') need(names.every(s=>s.trim())&&new Set(names.map(low)).size>1,'Name all four genotype classes, using at least two different phenotypes.');
+  if(mode==='link') need(c.R>=0&&c.R<=500,'Recombinant frequency must be from 0 to 50%, with at most one decimal place.');
+}
+function run(c,s1,s2){
+  check(c);
+  const {mode,G,al}=c,sex=c.sex&&mode!=='epi'&&mode!=='link';
+  const L=G.slice(0,mode==='mono'?1:2).map(q=>q.l),pre=o=>sex?(o.male?'male, ':'female, '):'';
+  let read,gam=p=>indep(p,sex),fuse=(u,v)=>fuseLoci(u,v,sex),geno,name,gh,rank,car=()=>'';
+  if(mode==='co'||mode==='multi'){
+    const order=(a,b)=>al[b].lv-al[a].lv||a-b,one=i=>sup(sex?'X':c.sym,al[i].s);
+    const find=t=>{const i=al.findIndex(a=>a.s.toLowerCase()===t.toLowerCase());if(i<0) throw `“${t}” is not one of your alleles (${al.map(a=>a.s).join(', ')}).`;return i};
+    read=s=>{
+      const t=s.replace(/\s/g,'').split('/');
+      if(t.length!==2||!t[0]||!t[1]) throw `type two alleles with a slash, such as ${al[0].s}/${al[1].s}.`;
+      const male=sex&&t[1]==='Y';
+      return {male,g:[(male?[find(t[0])]:t.map(find)).sort(order)]};
+    };
+    fuse=(u,v)=>{const o=fuseLoci(u,v,sex);o.g[0].sort(order);return o};
+    gh=g=>g[0]==='Y'?'Y':one(g[0]);
+    geno=o=>o.g[0].map(one).join('')+(o.male?'Y':'');
+    name=o=>pre(o)+express(o.g[0],al,c.both);
+    rank=o=>{const [a,b=a]=[...o.g[0]].sort((x,y)=>x-y);return (o.male?1000:0)+a*100+b};
+  }else if(mode==='link'){
+    const [a,b]=L;
+    read=s=>{
+      const h=s.replace(/\s/g,'').split('/');
+      if(h.length!==2||h.some(x=>x.length!==2||x[0].toUpperCase()!==a||x[1].toUpperCase()!==b)) throw `type both chromosomes, such as ${a}${b}/${(a+b).toLowerCase()}.`;
+      return {h};
+    };
+    gam=p=>linked(p.h,c.R);
+    fuse=(u,v)=>({h:[u.join(''),v.join('')]});
+    geno=o=>[...o.h].sort().map(x=>'('+x+')').join('');
+    name=o=>[0,1].map(i=>G[i][isDom([o.h[0][i],o.h[1][i]])?'d':'r']).join(', ');
+    gh=x=>'('+x.join('')+')';
+    rank=o=>[0,1].reduce((v,i)=>v*2+(isDom([o.h[0][i],o.h[1][i]])?0:1),0);
+  }else{
+    read=s=>parse(s,L,sex);
+    gh=g=>g.map((a,i)=>sex&&!i?(a==='Y'?'Y':sup('X',a)):a).join(sex?' ':'');
+    geno=o=>o.g.map((x,i)=>sex&&!i?x.map(a=>sup('X',a)).join('')+(o.male?'Y':''):x.join('')).join(sex?' ':'');
+    name=o=>mode==='epi'?c.names[(isDom(o.g[0])?0:2)+(isDom(o.g[1])?0:1)]:pre(o)+o.g.map((x,i)=>G[i][isDom(x)?'d':'r']).join(', ');
+    rank=o=>(o.male?100:0)+o.g.reduce((v,x)=>v*2+(isDom(x)?0:1),0);
+    if(mode!=='epi') car=o=>sex&&!o.male&&o.g[0][0]!==o.g[0][1]?' (carrier)':'';
+  }
+  const ps=[s1,s2].map((s,i)=>{try{return read(s)}catch(e){throw `Parent ${i+1}: ${e}`}});
+  if(sex&&ps[0].male===ps[1].male) throw `Both parents are ${ps[0].male?'male':'female'}. A cross needs one female (XX) and one male (XY).`;
+  const ga=gam(ps[0]),gb=gam(ps[1]),ph=new Map(),gt=new Map();
+  let T=0;
+  const cells=ga.map(u=>gb.map(v=>{
+    const o=fuse(u.a,v.a),x={geno:geno(o),name:name(o),car:car(o),w:u.w*v.w,rec:!!(u.rec||v.rec)},k=x.name.trim().toLowerCase();
+    if(!ph.has(k)) ph.set(k,{id:ph.size,name:x.name,n:0,rn:0,rank:Infinity,gs:new Set()});
+    const e=ph.get(k);e.rank=Math.min(e.rank,rank(o));e.n+=x.w;if(x.rec) e.rn+=x.w;e.gs.add(x.geno+x.car);
+    gt.set(x.geno,(gt.get(x.geno)||0)+x.w);
+    T+=x.w;x.id=e.id;return x;
+  }));
+  let test=false;
+  if(mode==='link') test=[0,1].some(i=>{
+    const r=ps[i].h.join(''),d=ps[1-i].h;
+    return r===(L[0]+L[0]+L[1]+L[1]).toLowerCase().replace(/(.)(.)(.)(.)/,'$1$3$2$4')&&d[0][0]!==d[1][0]&&d[0][1]!==d[1][1];
+  });
+  return {ps:ps.map(p=>({geno:geno(p),name:name(p),car:car(p)})),ga,gb,gh,cells,ph,gt,T,test};
+}
+const CRIT=[3.84,5.99,7.81,9.49,11.07,12.59,14.07,15.51,16.92,18.31];
+function pval(x,df){
+  const h=x/2;let a,q,t;
+  if(df%2){
+    const z=Math.sqrt(h),u=1/(1+.5*z);
+    q=u*Math.exp(-h-1.26551223+u*(1.00002368+u*(.37409196+u*(.09678418+u*(-.18628806+u*(.27886807+u*(-1.13520398+u*(1.48851587+u*(-.82215223+u*.17087277)))))))));
+    a=.5;t=z*Math.exp(-h)*2/Math.sqrt(Math.PI);
+  }else{q=Math.exp(-h);a=1;t=h*q}
+  for(;a<df/2;a++){q+=t;t*=h/(a+1)}
+  return q;
+}
+const add=(a,b)=>a+b;
+function chiTest(obs,exp,kind){
+  const need=(t,m)=>{if(!t) throw m},k=obs.length;
+  need(k>=2&&k<=11,'Use 2 to 11 classes.');
+  need(exp.length===k,'Give one expected value for each observed count.');
+  const O=obs.map((v,i)=>{v=v.trim();need(/^\d+$/.test(v),`Class ${i+1}: enter the observed count as a whole number, 0 or more.`);return +v});
+  const e=exp.map((v,i)=>{v=v.trim();need(/^(\d+(\.\d*)?|\.\d+)$/.test(v)&&+v>0,`Class ${i+1}: enter an expected value greater than 0.`);return +v});
+  const N=O.reduce(add),S=e.reduce(add);
+  need(N>0,'The observed total must be more than 0.');
+  need(kind==='ratio'||Math.abs(S-N)<=.5,`Expected counts total ${+S.toFixed(2)} but observed counts total ${N}. They must match, or choose “A ratio”.`);
+  const E=e.map(v=>N*v/S),x=O.reduce((t,o,i)=>t+(o-E[i])**2/E[i],0),df=k-1,crit=CRIT[df-1];
+  return {O,E,N,x,df,crit,p:pval(x,df),reject:x>crit,small:E.some(v=>v<5)};
+}
+/*END*/
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const g2=(a,b,c,d,e,f)=>[{l:a,d:b,r:c},{l:d,d:e,r:f}];
+const D={auto:g2('T','tall','dwarf','P','purple flowers','white flowers'),x:g2('B','normal vision','colour-blind','G','grey body','black body'),
+  epi:g2('A','','','B','',''),link:g2('G','grey body','black body','N','normal wings','vestigial wings')};
+const CO={co:{sym:'C',both:'roan',al:[{s:'R',p:'red',lv:2},{s:'W',p:'white',lv:2}]},
+  multi:{sym:'I',both:'group AB',al:[{s:'A',p:'group A',lv:2},{s:'B',p:'group B',lv:2},{s:'o',p:'group O',lv:1}]}};
+const EPI={'Recessive epistasis (9:3:4)':['black','brown','albino','albino'],'Dominant epistasis (12:3:1)':['white','white','yellow','green'],
+  'Complementary genes (9:7)':['purple','white','white','white'],'Duplicate genes (15:1)':['coloured','coloured','coloured','white'],
+  'Dominant inhibitor (13:3)':['white','white','coloured','white']};
+let pre=Object.keys(EPI)[0],names=[...EPI[pre]],rf='17',xo=false,res;
+function conf(){
+  const mode=$('mode').value,sex=$('sex').value==='1'&&mode!=='epi'&&mode!=='link';
+  return {mode,sex,G:mode==='epi'||mode==='link'?D[mode]:sex?D.x:D.auto,...(CO[mode]||{sym:'',al:[],both:''}),names,R:!xo?0:/^\d+(\.\d)?$/.test(rf.trim())?Math.round(rf*10):NaN};
+}
+const field=(t,k,v,i='',cl='')=>`<label class="${cl}">${t}<input data-k="${k}" data-i="${i}" value="${esc(String(v))}"></label>`;
+const pick=(t,k,opts,v,i='')=>`<label>${t}<select data-k="${k}" data-i="${i}">${opts.map(([a,b])=>`<option value="${a}"${a==v?' selected':''}>${b}</option>`).join('')}</select></label>`;
+function setup(){
+  const c=conf(),m=c.mode;let h='';
+  $('sex').disabled=m==='epi'||m==='link';
+  if($('sex').disabled) $('sex').value='0';
+  if(CO[m]){
+    h='<div class="row">'+field('Gene symbol','sym',c.sym,'','short')+field('Name when both codominant alleles are present','both',c.both)+'</div>';
+    h+=c.al.map((a,i)=>'<div class="row">'+field('Allele superscript','s',a.s,i,'short')+field('Phenotype','p',a.p,i)+(m==='multi'?pick('Dominance (higher masks lower)','lv',[[3,'3'],[2,'2'],[1,'1']],a.lv,i):'')+'</div>').join('');
+    if(m==='multi') h+='<button class="add" data-n="1">Add allele</button><button class="add" data-n="-1">Remove last allele</button>';
+  }else{
+    if(m==='epi') h='<div class="row">'+pick('Type of epistasis','pre',Object.keys(EPI).map(k=>[k,k]),pre)+'</div>';
+    h+=c.G.slice(0,m==='mono'?1:2).map((q,i)=>'<div class="row">'+field((c.sex&&!i?'X-linked':'Gene '+(i+1))+' letter','l',q.l,i,'short')+(m==='epi'?'':field('Dominant phenotype','d',q.d,i)+field('Recessive phenotype','r',q.r,i))+'</div>').join('');
+    if(m==='epi'){const [a,b]=c.G.map(q=>q.l),x=a.toLowerCase(),y=b.toLowerCase();
+      h+='<div class="row">'+[a+'_'+b+'_',a+'_'+y+y,x+x+b+'_',x+x+y+y].map((t,i)=>field(t+' phenotype','n',names[i],i)).join('')+'</div>'}
+    if(m==='link') h+=`<label style="flex-direction:row;gap:.5rem;margin-bottom:.6rem"><input type="checkbox" data-k="xo" style="width:auto"${xo?' checked':''}>Include recombinant %</label><div class="row" id="rfbox"${xo?'':' hidden'}>`+field('Recombinant gametes (%), 0 to 50','rf',rf)+'</div>';
+  }
+  $('genes').innerHTML=h;defaults();
+}
+function defaults(){
+  const c=conf(),m=c.mode;let a,b,h;
+  if(CO[m]){
+    const [x,y,z]=c.al.map(q=>q.s);
+    a=`${x}/${z||y}`;b=`${z?y:x}/${z||y}`;
+    if(c.sex){a=`${x}/${y}`;b=`${x}/Y`}
+    h='Type two alleles with a slash, using your superscripts. X-linked males are written like '+x+'/Y.';
+  }else{
+    const [x,y]=c.G.map(q=>q.l),X=x.toLowerCase(),Y=y.toLowerCase();
+    if(m==='link'){a=`${x}${y}/${X}${Y}`;b=`${X}${Y}/${X}${Y}`;h=`Each side of the slash is one chromosome. ${x}${y}/${X}${Y} and ${x}${Y}/${X}${y} are different arrangements.`}
+    else if(c.sex){const r=m==='di'?' '+y+Y:'';a=`X${x}X${X}${r}`;b=`X${x}Y${r}`;h='Type X-linked genotypes without superscripts.'+(r?' Gene 2 is autosomal.':'')}
+    else{a=b=x+X+(m==='mono'?'':y+Y);h=`A capital letter is dominant, e.g. ${a}.`}
+  }
+  $('p0').value=a;$('p1').value=b;$('hint').textContent=h;draw();
+}
+const step=(n,t,h)=>`<section><b>${n}</b><div><h2>${t}</h2>${h}</div></section>`;
+const pct=(w,T)=>+(100*w/T).toFixed(2)+'%';
+function ratio(ws){const d=ws.reduce(gcd,0),r=ws.map(w=>w/d),T=ws.reduce((a,b)=>a+b);return Math.max(...r)>100?ws.map(w=>pct(w,T)):r}
+const sorted=r=>[...r.ph.values()].sort((a,b)=>a.rank-b.rank);
+function draw(){
+  const f=+$('gen').value,P=f===1?['P<sub>1</sub>','P<sub>2</sub>']:['F<sub>1</sub>','F<sub>1</sub>'],F=`F<sub>${f}</sub>`;
+  $('l0').textContent=(f===1?'P1':'F1 parent 1')+' genotype';
+  $('l1').textContent=(f===1?'P2':'F1 parent 2')+' genotype';
+  $('err').textContent='';
+  try{res=run(conf(),$('p0').value,$('p1').value)}catch(e){$('err').textContent=e;$('steps').innerHTML='';return}
+  const r=res,link=$('mode').value==='link',list=sorted(r),T=r.T;
+  const uneven=[...r.ga,...r.gb].some(g=>g.w>1);
+  const both=h=>`<div class="pair"><span>${P[0]} ${h(r.ps[0])}</span><span>×</span><span>${P[1]} ${h(r.ps[1])}</span></div>`;
+  const tot=s=>s.reduce((a,g)=>a+g.w,0);
+  const freq=(g,s)=>(uneven?' '+pct(g.w,tot(s)):'')+(g.rec?' recombinant':link?' parental':'');
+  const head=(g,s)=>r.gh(g.a)+(link&&xo?`<small style="display:block">${freq(g,s)}</small>`:'');
+  const hue=id=>(id*137+200)%360;
+  const table=`<table class="pun"><tr><th>${P[0]} ↓ / ${P[1]} →</th>${r.gb.map((g,j)=>`<th data-c="${j}">${head(g,r.gb)}</th>`).join('')}</tr>${r.cells.map((row,i)=>`<tr><th data-r="${i}">${head(r.ga[i],r.ga)}</th>${row.map((o,j)=>`<td tabindex="0" data-i="${i}" data-j="${j}" data-k="${o.id}" style="--h:${hue(o.id)}">${o.geno}<small>${esc(o.name)}${o.car}${uneven?'<br>'+pct(o.w,T):''}${o.rec?'<br>recombinant':''}</small></td>`).join('')}</tr>`).join('')}</table>`;
+  const frac=n=>{const d=gcd(n,T);return n/d+'/'+T/d};
+  const tally=(title,items)=>{const part=ratio(items.map(x=>x.n));return `<table class="sum"><tr><th>${title}</th>${uneven?'<th>Probability</th>':'<th>Boxes</th><th>Fraction</th>'}<th>Ratio</th></tr>${items.map((x,i)=>`<tr><td>${x.h}</td>${uneven?`<td>${pct(x.n,T)}</td>`:`<td>${x.n} of ${T}</td><td>${frac(x.n)}</td>`}<td>${part[i]}</td></tr>`).join('')}</table>`};
+  const rec=list.reduce((a,e)=>a+e.rn,0),nums=ratio(list.map(e=>e.n));
+  $('steps').innerHTML=
+    step(1,'Parent phenotypes',both(p=>esc(p.name)+p.car))+
+    step(2,'Parent genotypes',both(p=>p.geno))+
+    step(3,'Gametes',`<div class="pair">${[r.ga,r.gb].map(s=>`<span>${s.map(g=>`<span class="g">${r.gh(g.a)}</span>${link&&xo||uneven?`<small>${freq(g,s)}</small> `:''}`).join('')}</span>`).join('<span>×</span>')}</div>`)+
+    step(4,'Punnett square',table+'<p id="trace">Select a box to trace it, or a phenotype below to find its boxes.</p>')+
+    step(5,F+' genotypes',tally('Genotype',[...r.gt].map(([h,n])=>({h,n}))))+
+    step(6,F+' phenotypes',tally('Phenotype',list.map(e=>({n:e.n,h:`<button class="key" data-key="${e.id}" style="--h:${hue(e.id)}">${esc(e.name)}</button><small>${[...e.gs].join(', ')}${r.test&&xo?(e.rn?' (recombinant)':' (parental)'):''}</small>`})))+(r.test&&xo?`<p>Recombinant offspring: ${pct(rec,T)}</p>`:''))+
+    step(7,'Phenotypic ratio',`<p class="ratio">${nums.join(' : ')}</p><p>${list.map((e,i)=>nums[i]+' '+esc(e.name)).join(' : ')}</p>`);
+}
+let rows=[['Class 1','',''],['Class 2','','']];
+function drawRows(){
+  $('rows').innerHTML=`<table><tr><th>Class</th><th>Observed</th><th>Expected</th></tr>${rows.map((r,i)=>`<tr>${r.map((v,j)=>`<td><input data-i="${i}" data-j="${j}" aria-label="${['Name','Observed','Expected'][j]}, class ${i+1}"${j?' inputmode="decimal"':''} value="${esc(v)}"></td>`).join('')}</tr>`).join('')}</table>`;
+  chiOut();
+}
+function chiOut(){
+  let t;
+  try{t=chiTest(rows.map(r=>r[1]),rows.map(r=>r[2]),$('kind').value)}catch(e){$('chiout').innerHTML=step('χ²','Result',`<p>${e}</p>`);return}
+  let dp=2;while(dp<6&&t.x!==t.crit&&t.x.toFixed(dp)===t.crit.toFixed(dp)) dp++;
+  const body=rows.map((r,i)=>{const O=t.O[i],E=t.E[i],d=O-E;return `<tr><td>${esc(r[0])}</td><td>${O}</td>${[E,d,d*d,d*d/E].map(n=>`<td>${n.toFixed(2)}</td>`).join('')}</tr>`}).join('');
+  $('chiout').innerHTML=step(1,'Null hypothesis','<p>There is no significant difference between the observed and expected results.</p>')+
+    step(2,'Working',`<table class="sum"><tr><th>Class</th><th>O</th><th>E</th><th>O−E</th><th>(O−E)²</th><th>(O−E)²/E</th></tr>${body}</table><p class="ratio">χ² = ${t.x.toFixed(dp)}</p>`)+
+    step(3,'Compare',`<p>Degrees of freedom = ${rows.length} − 1 = ${t.df}. Critical value at p = 0.05 is ${t.crit.toFixed(2)}. p ${t.p<.001?'&lt; 0.001':'≈ '+t.p.toFixed(dp>2?4:3)}.</p>`)+
+    step(4,'Conclusion',`<p><b>${t.reject?'Reject':'Accept'} H₀.</b> χ² is ${t.reject?'greater than':'not greater than'} the critical value, so the difference is ${t.reject?'significant and unlikely to be due to chance alone':'not significant and can be put down to chance'}.</p>${t.small?'<p>Warning: an expected value is below 5, so the test is unreliable.</p>':''}`);
+}
+function importCross(model){
+  const m=$('mode').value,say=t=>$('note').textContent=t;
+  let r;
+  try{const c=conf();r=run(m==='link'&&!model?{...c,R:500}:c,$('p0').value,$('p1').value)}catch(e){return say('Fix the cross first. '+e)}
+  const list=sorted(r),d=list.reduce((a,e)=>gcd(a,e.n),0);
+  if(list.length<2) return say('That cross has only one phenotype class, so a χ² test cannot be used.');
+  rows=list.map(e=>[e.name,'',String(e.n/d)]);$('kind').value='ratio';
+  say('Ratio imported'+(m==='link'?(model?' from your linkage model.':' assuming independent assortment, the usual null hypothesis for linkage.'):' from your cross.')+' Now enter the observed counts.');
+  drawRows();
+}
+document.querySelector('nav').onclick=e=>{
+  const v=e.target.dataset.v;if(!v) return;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b===e.target));
+  ['crosses','chiview'].forEach(id=>$(id).hidden=id!==v);
+  $('impl').hidden=$('mode').value!=='link';
+};
+$('rows').oninput=e=>{const {i,j}=e.target.dataset;rows[i][j]=e.target.value;chiOut()};
+$('kind').onchange=chiOut;
+$('imp').onclick=()=>importCross(false);
+$('impl').onclick=()=>importCross(true);
+document.querySelectorAll('#chiview [data-n]').forEach(b=>b.onclick=()=>{
+  if(+b.dataset.n>0&&rows.length<11) rows.push(['Class '+(rows.length+1),'','']);
+  if(+b.dataset.n<0&&rows.length>2) rows.pop();
+  drawRows();
+});
+$('steps').onclick=e=>{
+  const td=e.target.closest('.pun td'),b=e.target.closest('.key'),all=document.querySelectorAll('.pun td,.pun th');
+  if(td){
+    const i=td.dataset.i,j=td.dataset.j,o=res.cells[i][j];
+    all.forEach(x=>x.classList.remove('sel','on','dim'));
+    td.classList.add('sel');
+    [`th[data-r="${i}"]`,`th[data-c="${j}"]`].forEach(q=>document.querySelector(q).classList.add('on'));
+    $('trace').innerHTML=`Gamete ${res.gh(res.ga[i].a)} (parent 1) + gamete ${res.gh(res.gb[j].a)} (parent 2) gives ${o.geno}: ${esc(o.name)}${o.car}.`;
+  }
+  if(b) document.querySelectorAll('.pun td').forEach(t=>{t.classList.remove('sel');t.classList.toggle('dim',t.dataset.k!==b.dataset.key)});
+};
+$('steps').onkeydown=e=>{if(e.target.matches('.pun td')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}};
+$('genes').oninput=e=>{
+  const {k,i}=e.target.dataset,v=e.target.value,m=$('mode').value,c=conf();
+  if(k==='pre'){pre=v;names=[...EPI[v]];return setup()}
+  if(k==='n') names[i]=v;
+  else if(k==='rf') rf=v;
+  else if(k==='xo'){xo=e.target.checked;$('rfbox').hidden=!xo}
+  else if(k==='sym'||k==='both') CO[m][k]=v;
+  else if(CO[m]) CO[m].al[i][k]=k==='lv'?+v:v;
+  else if(k==='l'){c.G[i].l=e.target.value=v.toUpperCase();if(/^[A-WZ]$/.test(c.G[i].l)) return setup()}
+  else c.G[i][k]=v;
+  draw();
+};
+$('genes').onclick=e=>{
+  const n=+e.target.dataset.n,al=CO.multi.al;
+  if(!n) return;
+  if(n>0&&al.length<5) al.push({s:'C'+(al.length+1),p:'phenotype '+(al.length+1),lv:1});
+  if(n<0&&al.length>3) al.pop();
+  setup();
+};
+$('p0').oninput=$('p1').oninput=$('gen').onchange=draw;
+$('mode').onchange=$('sex').onchange=setup;
+setup();drawRows();
+</script>
+</body>
+</html>
